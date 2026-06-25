@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PagentZ — Env Promotion Guide</title>
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --surface: #ffffff;
+    --ink: #0d1424;
+    --ink-mute: #4a5570;
+    --line: #e1e5f0;
+    --accent: #4f46e5;
+    --accent-soft: #eef0ff;
+    --ok: #167c3c;
+    --ok-soft: #e3f5e8;
+    --warn: #b76900;
+    --warn-soft: #fff3df;
+    --bad: #b3261e;
+    --bad-soft: #fde8e6;
+    --shadow: 0 1px 2px rgba(13, 20, 36, 0.05),
+              0 8px 24px -10px rgba(13, 20, 36, 0.10);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI",
+          system-ui, "Helvetica Neue", Arial, sans-serif;
+  }
+  .wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+  header {
+    margin-bottom: 32px;
+  }
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    font-size: 12px;
+    color: var(--ink-mute);
+    font-weight: 600;
+  }
+  h1 {
+    font-size: 32px;
+    line-height: 1.2;
+    margin: 8px 0 12px;
+    letter-spacing: -0.01em;
+  }
+  .lead {
+    font-size: 17px;
+    color: var(--ink-mute);
+    max-width: 70ch;
+  }
+  section {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 24px 28px;
+    margin: 20px 0;
+  }
+  h2 {
+    font-size: 22px;
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+  h2 .num {
+    display: inline-flex;
+    width: 28px; height: 28px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    align-items: center; justify-content: center;
+    margin-right: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    vertical-align: -4px;
+  }
+  h2 + .sub {
+    color: var(--ink-mute);
+    margin: 0 0 18px;
+  }
+  h3 {
+    font-size: 16px;
+    margin: 22px 0 8px;
+  }
+  p { margin: 8px 0; }
+  ul, ol { margin: 8px 0 8px 22px; padding: 0; }
+  li { margin: 4px 0; }
+  code, .mono {
+    font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 13px;
+    background: #f0f1f6;
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: #1f2740;
+  }
+  pre {
+    font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 13px;
+    background: #1f2740;
+    color: #e9ecf5;
+    padding: 14px 16px;
+    border-radius: 10px;
+    overflow-x: auto;
+    margin: 8px 0 16px;
+  }
+  pre code { background: transparent; padding: 0; color: inherit; }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 12px 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th {
+    background: #fafbff;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--ink-mute);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .pill.ok  { background: var(--ok-soft);  color: var(--ok); }
+  .pill.warn{ background: var(--warn-soft);color: var(--warn); }
+  .pill.bad { background: var(--bad-soft); color: var(--bad); }
+  .pill.code{ background: var(--accent-soft); color: var(--accent); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin: 12px 0 4px;
+  }
+  .layer {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    background: var(--surface);
+  }
+  .layer h4 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .layer h4 .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+  .layer.cascade h4 .dot { background: var(--ok); }
+  .layer.split   h4 .dot { background: var(--warn); }
+  .layer p {
+    font-size: 13px;
+    color: var(--ink-mute);
+    margin: 6px 0;
+  }
+  .legend {
+    display: flex;
+    gap: 22px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--ink-mute);
+    margin: 4px 0 14px;
+  }
+  .legend .swatch {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: 0;
+  }
+
+  .flow {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    gap: 14px;
+    align-items: stretch;
+    margin: 16px 0 4px;
+  }
+  .flow .step {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+    background: var(--surface);
+  }
+  .flow .arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .flow .step h4 { margin: 0 0 6px; font-size: 14px; }
+  .flow .step .url { font-family: "SF Mono", monospace; font-size: 12px; color: var(--ink-mute); }
+
+  details {
+    background: var(--accent-soft);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin: 10px 0;
+    border: 1px solid #d8ddff;
+  }
+  details summary {
+    cursor: pointer;
+    font-weight: 600;
+    list-style: none;
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::before { content: "▸ "; color: var(--accent); }
+  details[open] summary::before { content: "▾ "; }
+  details .answer { padding: 8px 0 4px; color: var(--ink); }
+  details .answer p { margin: 6px 0; }
+
+  .mistake {
+    border-left: 4px solid var(--bad);
+    background: var(--bad-soft);
+    padding: 12px 16px;
+    border-radius: 0 12px 12px 0;
+    margin: 14px 0;
+  }
+  .mistake h4 { margin: 0 0 4px; font-size: 15px; color: var(--bad); }
+  .mistake .fix {
+    background: var(--ok-soft);
+    color: var(--ok);
+    padding: 10px 12px;
+    margin-top: 8px;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .mistake .fix strong { color: var(--ok); }
+
+  footer {
+    color: var(--ink-mute);
+    font-size: 13px;
+    margin: 32px 0 0;
+    text-align: center;
+  }
+
+  @media (max-width: 720px) {
+    .flow { grid-template-columns: 1fr; }
+    .flow .arrow { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">PagentZ · Internal</div>
+    <h1>Env Promotion Guide — Dev → Staging → Production</h1>
+    <p class="lead">
+      A practical reference for Rama and Hemali. Explains what is and isn't
+      shared between environments, why "pushed to all branches" is not the
+      same as "the feature works", and the concrete mistakes that cause
+      regressions when promoting from a lower env to a higher one.
+    </p>
+  </header>
+
+  <!-- 1. The core principle -->
+  <section>
+    <h2><span class="num">1</span>Core principle</h2>
+    <p class="sub">
+      Only <strong>one</strong> of the six layers that make a feature work
+      travels via <code>git merge</code>. The other five are independent per
+      env and need their own ship-list.
+    </p>
+
+    <div class="legend">
+      <span><span class="swatch" style="background: var(--ok);"></span>cascades automatically via git</span>
+      <span><span class="swatch" style="background: var(--warn);"></span>must be done per env</span>
+    </div>
+
+    <div class="grid">
+      <div class="layer cascade">
+        <h4><span class="dot"></span>1 · Flutter / web code</h4>
+        <p>Push to <code>dev</code>, merge into <code>staging</code> and <code>production</code>. CI auto-deploys to each web URL.</p>
+        <p><span class="pill ok">cascades</span></p>
+      </div>
+      <div class="layer split">
+        <h4><span class="dot"></span>2 · Backend code</h4>
+        <p>Lithesh deploys to each Azure Container App separately. A merge on the customer-app repo does not redeploy the backend.</p>
+        <p><span class="pill warn">per env</span></p>
+      </div>
+      <div class="layer split">
+        <h4><span class="dot"></span>3 · Backend DB schema</h4>
+        <p>Each env has its own Postgres (<code>pgz-db-dev</code>, <code>pgz-db-staging</code>, <code>pgz-db-prod</code>). Migrations run per env.</p>
+        <p><span class="pill warn">per env</span></p>
+      </div>
+      <div class="layer split">
+        <h4><span class="dot"></span>4 · Backend env vars / secrets</h4>
+        <p>Postmark token, JWT issuer config, Stripe key, etc. Each backend has its own. Set once per env in Azure.</p>
+        <p><span class="pill warn">per env</span></p>
+      </div>
+      <div class="layer split">
+        <h4><span class="dot"></span>5 · Firestore data</h4>
+        <p>
+          Each Firebase project (<code>pagentz</code>, <code>pagentz-staging</code>,
+          <code>pagentz-production</code>) has its own Firestore. No data flows between
+          them. Seed collections (e.g. <code>asset_catalog</code>) must be mirrored
+          per env.
+        </p>
+        <p><span class="pill warn">per env</span></p>
+      </div>
+      <div class="layer split">
+        <h4><span class="dot"></span>6 · Cloud Functions</h4>
+        <p>
+          Source code is in <code>cloud-functions/</code> in the customer-app repo,
+          but each function lives in <em>one Firebase project at a time</em>.
+          <code>firebase deploy --project &lt;env&gt;</code> per env.
+        </p>
+        <p><span class="pill warn">per env</span></p>
+      </div>
+    </div>
+
+    <h3>The mental shortcut</h3>
+    <p>
+      <strong>Code travels via git. Data and config don't.</strong>
+      Treat them as separate ship-lists. When you fix something on dev,
+      ask: did I only change Flutter code? If yes, merging is enough.
+      If no — what backend code, schema, Firestore data, or function did
+      I also change? Each of those needs to be replayed on staging and
+      production.
+    </p>
+  </section>
+
+  <!-- 2. The flow -->
+  <section>
+    <h2><span class="num">2</span>The promotion flow</h2>
+    <p class="sub">
+      What actually happens at each step — and what doesn't.
+    </p>
+
+    <div class="flow">
+      <div class="step">
+        <h4>Dev</h4>
+        <p class="url">pagentz.web.app</p>
+        <p style="font-size:13px;color:var(--ink-mute)">
+          Branch: <code>dev</code><br />
+          Firebase: <code>pagentz</code><br />
+          Backend: <code>pagentz-backend-dev.*</code>
+        </p>
+      </div>
+      <div class="arrow">→</div>
+      <div class="step">
+        <h4>Staging</h4>
+        <p class="url">pagentz-staging.web.app</p>
+        <p style="font-size:13px;color:var(--ink-mute)">
+          Branch: <code>staging</code><br />
+          Firebase: <code>pagentz-staging</code><br />
+          Backend: <code>pagentz-backend-staging.*</code>
+        </p>
+      </div>
+      <div class="arrow">→</div>
+      <div class="step">
+        <h4>Production</h4>
+        <p class="url">pagentz-production.web.app</p>
+        <p style="font-size:13px;color:var(--ink-mute)">
+          Branch: <code>production</code><br />
+          Firebase: <code>pagentz-production</code><br />
+          Backend: <code>pagentz-backend-prod.*</code>
+        </p>
+      </div>
+    </div>
+
+    <h3>What each merge actually moves</h3>
+    <table>
+      <thead>
+        <tr><th>Action</th><th>Layer 1 (code)</th><th>Layers 2-6</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>git merge dev → staging</code></td>
+          <td><span class="pill ok">deploys to pagentz-staging.web.app</span></td>
+          <td><span class="pill bad">unchanged</span> — must be promoted separately</td>
+        </tr>
+        <tr>
+          <td><code>git merge staging → production</code></td>
+          <td><span class="pill ok">deploys to pagentz-production.web.app</span></td>
+          <td><span class="pill bad">unchanged</span> — must be promoted separately</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 3. The big question -->
+  <section>
+    <h2><span class="num">3</span>The big question — does staging-OK guarantee production-OK?</h2>
+    <p class="sub">
+      Short answer: <strong>no, but it gets you most of the way</strong>. Here's the
+      exact reason staging passing doesn't automatically guarantee
+      production will, and the small set of things you still have to verify.
+    </p>
+
+    <p>
+      Imagine staging works perfectly. You merge <code>staging</code> into
+      <code>production</code>. CI deploys the same Flutter build to
+      <code>pagentz-production.web.app</code>.
+      What can still break?
+    </p>
+
+    <details>
+      <summary>The same Cloud Function might not be deployed in production</summary>
+      <div class="answer">
+        <p>
+          You deployed <code>inbound_email</code> on dev for testing.
+          Staging works because Lithesh deployed it there too. Production silently
+          404s because nobody deployed it on prod.
+        </p>
+        <p><strong>Catch it with:</strong> <code>bash scripts/env-diff.sh functions</code></p>
+      </div>
+    </details>
+
+    <details>
+      <summary>The backend schema might be different in production</summary>
+      <div class="answer">
+        <p>
+          A migration ran on the dev Postgres and the staging Postgres but
+          someone forgot to run it on prod. The Flutter app sends the same
+          payload everywhere — staging accepts it, prod returns 500 because
+          the column doesn't exist.
+        </p>
+        <p><strong>Catch it with:</strong> Lithesh runs the same migration on prod. The
+        backend deploy log per env is the truth.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Production might be missing seed data</summary>
+      <div class="answer">
+        <p>
+          The Asset Catalog has 14 categories. They were seeded on dev and on
+          staging. Production's Firestore has zero categories. The Add Asset
+          dropdown is empty on prod — same code as staging, totally different
+          data.
+        </p>
+        <p><strong>Catch it with:</strong> <code>bash scripts/env-diff.sh firestore</code> —
+        opens the per-env Firestore console links so you can eyeball the doc counts.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>An env var in production points to the wrong place</summary>
+      <div class="answer">
+        <p>
+          Staging's backend was reconfigured for the new Postmark server.
+          Production's backend still has the old Postmark token, so prod
+          incidents from email silently stop creating.
+        </p>
+        <p><strong>Catch it with:</strong> Lithesh diff's the Azure container env vars
+        per env. There's no automated check for this from our side yet.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>A new Firestore rule wasn't deployed</summary>
+      <div class="answer">
+        <p>
+          We updated <code>firestore.rules</code> to allow staff to read
+          customer org docs. We deployed to staging Firebase but forgot prod.
+          Atlas works on staging, gets <code>permission-denied</code> on prod.
+        </p>
+        <p><strong>Catch it with:</strong>
+          <code>firebase deploy --only firestore:rules --project pagentz-production</code>
+          per env after a rules change.</p>
+      </div>
+    </details>
+
+    <p>
+      Notice the pattern: every failure mode is one of layers 2–6 not being
+      promoted. The Flutter build is identical. <strong>The right reflex is
+      to run <code>bash scripts/env-diff.sh</code> before testing a higher env,
+      not after.</strong>
+    </p>
+  </section>
+
+  <!-- 4. Common mistakes -->
+  <section>
+    <h2><span class="num">4</span>Common mistakes that generate issues</h2>
+    <p class="sub">
+      Real examples from things that actually broke us, with what to do
+      instead.
+    </p>
+
+    <div class="mistake">
+      <h4>Mistake A — "I pushed the fix, it should work on staging now."</h4>
+      <p>
+        Fix touches a Firestore collection that doesn't exist yet on
+        staging, or calls a Cloud Function that's only on dev.
+      </p>
+      <div class="fix">
+        <strong>Fix:</strong> Run <code>scripts/env-diff.sh</code> before testing.
+        If the fix involved Firestore data or Cloud Functions, you also need to
+        mirror those before saying "ready for staging".
+      </div>
+    </div>
+
+    <div class="mistake">
+      <h4>Mistake B — Testing only the happy path on staging, then promoting to prod.</h4>
+      <p>
+        Staging's data is usually a small, clean test set. Prod has dozens
+        of orgs, weirdly-shaped legacy docs, and missing fields. A query
+        that works fine on staging can blow up on prod when it hits an org
+        without a category list, or a user without a member doc.
+      </p>
+      <div class="fix">
+        <strong>Fix:</strong> Add a "verify all orgs" sweep before each promotion.
+        E.g. for asset categories, the
+        <code>enableAllCategoriesOnce</code> pattern enables for every org in
+        the project, so new orgs don't get left out.
+      </div>
+    </div>
+
+    <div class="mistake">
+      <h4>Mistake C — Leaving "one-time" Cloud Functions running.</h4>
+      <p>
+        We deploy a function called <code>bootstrapAtlasAdminOnce</code>,
+        use it, forget about it. Months later it's still callable, with a
+        hardcoded token that anyone reading the source can use.
+      </p>
+      <div class="fix">
+        <strong>Fix:</strong> After every one-time function run:
+        <ol>
+          <li>Delete its source from <code>cloud-functions/functions/atlas.js</code></li>
+          <li><code>firebase functions:delete &lt;name&gt; --region us-central1 --project &lt;env&gt;</code> per env</li>
+          <li>Curl the URL to confirm HTTP 404</li>
+          <li><code>git status</code> to confirm working tree is clean</li>
+        </ol>
+        The <code>env-diff.sh</code> script flags anything that looks temporary in its
+        Cloud Functions section.
+      </div>
+    </div>
+
+    <div class="mistake">
+      <h4>Mistake D — Assuming "no new commits since yesterday" means "no drift".</h4>
+      <p>
+        Today is a perfect example. Code on all three branches was
+        identical to yesterday. But production's local clone was 2 commits
+        behind origin because a prior cascade got dropped, and nobody
+        noticed until <code>env-diff.sh</code> printed it.
+      </p>
+      <div class="fix">
+        <strong>Fix:</strong> Always start a testing session with
+        <code>bash scripts/env-diff.sh</code>. The git section is the cheapest
+        possible safety net and runs in under a second.
+      </div>
+    </div>
+
+    <div class="mistake">
+      <h4>Mistake E — Treating frontend errors as backend errors.</h4>
+      <p>
+        A page shows "Internal server error" on staging. Easy to assume
+        the backend's the problem. Sometimes it's the frontend sending a
+        bad payload (e.g. <code>tags: ["asd"]</code> as a list when the
+        backend expects a string).
+      </p>
+      <div class="fix">
+        <strong>Fix:</strong> Always open DevTools Network tab and look at the
+        actual request body and response body. The status code alone isn't enough.
+        Backend-side error stacks (<code>reqId</code> + a SQL hint) point to
+        backend drift; "Validation failed" points to a frontend payload mismatch.
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Pre-test checklist -->
+  <section>
+    <h2><span class="num">5</span>Pre-test checklist — before saying "staging is ready"</h2>
+    <p class="sub">
+      Print, tape to monitor, follow in order.
+    </p>
+    <ol>
+      <li>
+        <code>git pull</code> on every branch. Confirm <code>scripts/env-diff.sh git</code>
+        shows <strong>all three envs in sync with dev</strong>. If staging or production is behind,
+        merge and push before testing.
+      </li>
+      <li>
+        <code>bash scripts/env-diff.sh functions</code>. Confirm "Functions in dev but
+        NOT in staging" is empty. If any are missing, ping Lithesh to deploy
+        them before testing.
+      </li>
+      <li>
+        <code>bash scripts/env-diff.sh backends</code>. Confirm the backend for
+        the env you're about to test returns 401 on <code>/api/assets</code>
+        (auth works) and the CORS allow-origin header is set.
+      </li>
+      <li>
+        <code>bash scripts/env-diff.sh firestore</code>. Open the printed
+        console links in three tabs. Eyeball that the seed collections
+        (asset_catalog, organizations, settings) have the same shape across envs.
+      </li>
+      <li>
+        Hard refresh the env's web URL (<code>Cmd+Shift+R</code>) to drop any
+        stale Firestore stream from a previous session.
+      </li>
+    </ol>
+  </section>
+
+  <!-- 6. Per-env reference -->
+  <section>
+    <h2><span class="num">6</span>Per-env reference card</h2>
+    <p class="sub">
+      Bookmark for fast lookups.
+    </p>
+    <table>
+      <thead>
+        <tr><th>Resource</th><th>Dev</th><th>Staging</th><th>Production</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Web URL</td>
+          <td><a href="https://pagentz.web.app">pagentz.web.app</a></td>
+          <td><a href="https://pagentz-staging.web.app">pagentz-staging.web.app</a></td>
+          <td><a href="https://pagentz-production.web.app">pagentz-production.web.app</a></td>
+        </tr>
+        <tr>
+          <td>Firebase project</td>
+          <td><code>pagentz</code></td>
+          <td><code>pagentz-staging</code></td>
+          <td><code>pagentz-production</code></td>
+        </tr>
+        <tr>
+          <td>Branch</td>
+          <td><code>dev</code></td>
+          <td><code>staging</code></td>
+          <td><code>production</code></td>
+        </tr>
+        <tr>
+          <td>Backend URL</td>
+          <td class="mono" style="font-size:11px">pagentz-backend-dev.blackstone-74229058.eastus2.azurecontainerapps.io</td>
+          <td class="mono" style="font-size:11px">pagentz-backend-staging.blackhill-32e6e106.eastus2.azurecontainerapps.io</td>
+          <td class="mono" style="font-size:11px">pagentz-backend-prod.yellowfield-4e94b330.eastus2.azurecontainerapps.io</td>
+        </tr>
+        <tr>
+          <td>Backend Postgres</td>
+          <td><code>pgz-db-dev</code></td>
+          <td><code>pgz-db-staging</code></td>
+          <td><code>pgz-db-prod</code></td>
+        </tr>
+        <tr>
+          <td>n8n instance</td>
+          <td><a href="https://dev.n8n.pagentz.com">dev.n8n.pagentz.com</a></td>
+          <td><a href="https://staging.n8n.pagentz.com">staging.n8n.pagentz.com</a></td>
+          <td><a href="https://prod.n8n.pagentz.com">prod.n8n.pagentz.com</a></td>
+        </tr>
+        <tr>
+          <td>Postmark server</td>
+          <td>dev server</td>
+          <td>staging server</td>
+          <td>prod server</td>
+        </tr>
+        <tr>
+          <td>Stripe</td>
+          <td>test keys</td>
+          <td>test keys</td>
+          <td>test keys (→ live at launch)</td>
+        </tr>
+        <tr>
+          <td>Atlas (staff console)</td>
+          <td>— (skipped per Option C)</td>
+          <td><a href="https://pagentz-atlas-staging.web.app">pagentz-atlas-staging.web.app</a></td>
+          <td><a href="https://pagentz-atlas-prod.web.app">pagentz-atlas-prod.web.app</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 7. The script -->
+  <section>
+    <h2><span class="num">7</span>The <code>env-diff.sh</code> script</h2>
+    <p class="sub">
+      Cheap, fast, lives in the repo at <code>scripts/env-diff.sh</code>.
+      Run it before every promotion or test session.
+    </p>
+    <pre><code># Full report — all six layers, ~30 seconds
+bash scripts/env-diff.sh
+
+# Just one section
+bash scripts/env-diff.sh git
+bash scripts/env-diff.sh web
+bash scripts/env-diff.sh backends
+bash scripts/env-diff.sh functions
+bash scripts/env-diff.sh firestore
+</code></pre>
+    <p>
+      <strong>The Cloud Functions section needs <code>firebase login</code> to be
+      valid.</strong> If your auth expired, the script tells you that and skips
+      the section instead of silently showing empty results. Run
+      <code>firebase login --reauth</code> and re-run.
+    </p>
+  </section>
+
+  <footer>
+    PagentZ env-promotion guide · maintained by Hemali &amp; Rama · last
+    updated June 2026
+  </footer>
+
+</div>
+</body>
+</html>
