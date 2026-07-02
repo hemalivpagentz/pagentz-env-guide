@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PagentZ — Tester Guide</title>
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --surface: #ffffff;
+    --ink: #0d1424;
+    --ink-mute: #4a5570;
+    --line: #e1e5f0;
+    --brand: #4f46e5;
+    --brand-soft: #eef0ff;
+    --brand-deep: #3b31c9;
+    --ok: #167c3c;
+    --ok-soft: #e3f5e8;
+    --warn: #b76900;
+    --warn-soft: #fff3df;
+    --bad: #b3261e;
+    --bad-soft: #fde8e6;
+    --amber: #eab308;
+    --shadow: 0 1px 2px rgba(13,20,36,.05), 0 8px 24px -10px rgba(13,20,36,.10);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI",
+          system-ui, "Helvetica Neue", Arial, sans-serif;
+  }
+  .wrap {
+    max-width: 1150px;
+    margin: 0 auto;
+    padding: 40px 24px 100px;
+  }
+  header.hero {
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 60%, #3b31c9 100%);
+    color: #fff;
+    border-radius: 20px;
+    padding: 40px 40px 48px;
+    margin-bottom: 24px;
+    box-shadow: 0 20px 50px -20px rgba(79,70,229,.5);
+  }
+  header.hero .brand {
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: .12em;
+    opacity: .8;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  header.hero h1 {
+    font-size: 40px;
+    margin: 8px 0 12px;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  header.hero p {
+    font-size: 18px;
+    opacity: .92;
+    max-width: 65ch;
+    margin: 6px 0 0;
+  }
+  section {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 28px 32px;
+    margin: 20px 0;
+  }
+  h2 {
+    font-size: 24px;
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  h2 .num {
+    display: inline-flex;
+    width: 32px; height: 32px;
+    border-radius: 10px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    align-items: center; justify-content: center;
+    font-size: 14px;
+    font-weight: 800;
+  }
+  h2 + .sub {
+    color: var(--ink-mute);
+    margin: 6px 0 22px;
+    font-size: 15px;
+  }
+  h3 {
+    font-size: 17px;
+    margin: 24px 0 8px;
+    letter-spacing: -0.005em;
+  }
+  h4 {
+    font-size: 15px;
+    margin: 14px 0 6px;
+  }
+  p { margin: 8px 0; }
+  ul, ol { margin: 8px 0 8px 22px; padding: 0; }
+  li { margin: 5px 0; }
+  code, .mono {
+    font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 13px;
+    background: #f0f1f6;
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: #1f2740;
+  }
+
+  .callout {
+    padding: 14px 18px;
+    border-radius: 12px;
+    margin: 12px 0;
+    border-left: 4px solid;
+    font-size: 14px;
+  }
+  .callout.tip  { background: var(--brand-soft); border-left-color: var(--brand); }
+  .callout.warn { background: var(--warn-soft); border-left-color: var(--warn); }
+  .callout.info { background: #eefaff; border-left-color: #0284c7; }
+  .callout.ok   { background: var(--ok-soft); border-left-color: var(--ok); }
+  .callout strong { font-weight: 700; }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 12px 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th {
+    background: #fafbff;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--ink-mute);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .pill.blue  { background: var(--brand-soft); color: var(--brand); }
+  .pill.green { background: var(--ok-soft); color: var(--ok); }
+  .pill.amber { background: var(--warn-soft); color: var(--warn); }
+
+  .module-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+    margin: 18px 0;
+  }
+  .module {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .module:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px -12px rgba(79,70,229,.35);
+  }
+  .module .icon {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+  .module h4 { margin: 0 0 4px; font-size: 15px; }
+  .module p { font-size: 13px; color: var(--ink-mute); margin: 0; }
+
+  .step {
+    display: flex;
+    gap: 16px;
+    margin: 14px 0;
+    align-items: flex-start;
+  }
+  .step .num {
+    flex-shrink: 0;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--brand);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .step .body {
+    flex: 1;
+  }
+  .step .body h4 { margin: 4px 0 4px; }
+  .step .body p { margin: 4px 0; color: var(--ink-mute); font-size: 14px; }
+
+  .role-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin: 12px 0;
+  }
+  .role {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    background: var(--surface);
+  }
+  .role h4 { margin: 0 0 4px; font-size: 14px; color: var(--brand); }
+  .role p { margin: 0; font-size: 13px; color: var(--ink-mute); }
+
+  .tests {
+    border-left: 3px solid var(--brand-soft);
+    padding: 4px 0 4px 18px;
+    margin: 10px 0 14px 0;
+  }
+  .tests li { margin: 6px 0; }
+
+  .env-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 12px 0;
+  }
+  .env {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .env .name {
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    font-size: 12px;
+    color: var(--ink-mute);
+    margin-bottom: 4px;
+  }
+  .env a { font-family: "SF Mono", monospace; font-size: 12px; color: var(--brand); text-decoration: none; }
+  .env a:hover { text-decoration: underline; }
+
+  .bug-form {
+    background: #f8f9fc;
+    border-radius: 12px;
+    padding: 18px 20px;
+    font-family: "SF Mono", ui-monospace, Menlo, monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--ink);
+    border: 1px dashed #b7bdd0;
+  }
+
+  .toc {
+    background: var(--brand-soft);
+    border-radius: 14px;
+    padding: 18px 24px;
+    margin-bottom: 20px;
+  }
+  .toc h3 { margin: 0 0 8px; font-size: 14px; color: var(--brand-deep); text-transform: uppercase; letter-spacing: .06em; }
+  .toc ol { columns: 2; column-gap: 24px; margin: 4px 0 0 20px; }
+  .toc a { color: var(--brand-deep); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  footer {
+    color: var(--ink-mute);
+    font-size: 13px;
+    margin: 32px 0 0;
+    text-align: center;
+  }
+  @media (max-width: 720px) {
+    header.hero { padding: 30px 24px 36px; }
+    header.hero h1 { font-size: 30px; }
+    .env-grid { grid-template-columns: 1fr; }
+    .toc ol { columns: 1; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="brand">PagentZ · Tester Guide</div>
+    <h1>Welcome — thank you for testing PagentZ 👋</h1>
+    <p>
+      This guide walks you through everything the app does, how to sign in, the
+      key workflows we need you to try, and how to report anything that looks off.
+      Read once before your first session — bookmark for reference during testing.
+    </p>
+  </header>
+
+  <div class="toc">
+    <h3>What's in this guide</h3>
+    <ol>
+      <li><a href="#what-is">What is PagentZ?</a></li>
+      <li><a href="#envs">Which environment am I testing?</a></li>
+      <li><a href="#install">How to install</a></li>
+      <li><a href="#signin">Sign in &amp; first-time setup</a></li>
+      <li><a href="#modules">Core modules — overview</a></li>
+      <li><a href="#assets">Assets module</a></li>
+      <li><a href="#ipam">IPAM module</a></li>
+      <li><a href="#pagers">Pagers &amp; Alerts</a></li>
+      <li><a href="#procurement">Procurement</a></li>
+      <li><a href="#oncall">On-call &amp; escalation</a></li>
+      <li><a href="#ai">Ask PagentZ (AI)</a></li>
+      <li><a href="#settings">Settings &amp; users</a></li>
+      <li><a href="#atlas">Atlas — the staff console</a></li>
+      <li><a href="#priority">What to test first (priority)</a></li>
+      <li><a href="#report">How to report a bug</a></li>
+    </ol>
+  </div>
+
+  <!-- 1 -->
+  <section id="what-is">
+    <h2><span class="num">1</span>What is PagentZ?</h2>
+    <p class="sub">
+      PagentZ is an integrated operations platform for IT and engineering teams —
+      one place to manage assets, network address space, incidents, procurement,
+      and on-call schedules.
+    </p>
+
+    <h3>The one-line pitch</h3>
+    <p>
+      <strong>Everything IT ops touches, in one system:</strong> your inventory
+      (Assets), your network's IP addresses and hardware (IPAM), your incidents
+      and paging (Alerts), your procurement lifecycle (Vendors / POs / Contracts),
+      and your on-call schedule — all searchable, all auditable, with an AI that
+      answers questions in plain English.
+    </p>
+
+    <h3>Who's the intended user?</h3>
+    <div class="role-grid">
+      <div class="role">
+        <h4>Owner / Admin</h4>
+        <p>Manages the org, invites members, configures everything.</p>
+      </div>
+      <div class="role">
+        <h4>Engineer</h4>
+        <p>Creates and edits assets, IP prefixes, resolves incidents.</p>
+      </div>
+      <div class="role">
+        <h4>Support (L1/L2)</h4>
+        <p>Reads dashboards, acknowledges incidents, escalates.</p>
+      </div>
+      <div class="role">
+        <h4>Read-only user</h4>
+        <p>Views data across modules but can't change it.</p>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <strong>Multi-tenant:</strong> each customer is an <em>organization</em>
+      (org for short). Members belong to one or more orgs. Everything you do —
+      assets, incidents, teams — is scoped to whichever org is currently active
+      in the top-left dropdown.
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section id="envs">
+    <h2><span class="num">2</span>Which environment am I testing?</h2>
+    <p class="sub">
+      PagentZ runs in three fully separated environments. Testers usually test
+      <strong>staging</strong>. Make sure you're on the right one.
+    </p>
+
+    <div class="env-grid">
+      <div class="env">
+        <div class="name">Dev</div>
+        <p style="margin:0 0 6px;font-size:13px">Developer sandbox — unstable by design.</p>
+        <a href="https://pagentz.web.app">pagentz.web.app</a>
+      </div>
+      <div class="env" style="border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand-soft);">
+        <div class="name" style="color: var(--brand);">Staging 👈 you're here</div>
+        <p style="margin:0 0 6px;font-size:13px">Where testers work. Real-looking, safe.</p>
+        <a href="https://pagentz-staging.web.app">pagentz-staging.web.app</a>
+      </div>
+      <div class="env">
+        <div class="name">Production</div>
+        <p style="margin:0 0 6px;font-size:13px">Live customers. Testers stay away.</p>
+        <a href="https://pagentz-production.web.app">pagentz-production.web.app</a>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <strong>How to tell which env you're on:</strong> a colored ribbon in the
+      top-left of the app.
+      <br />• <span class="pill blue">DEV</span> = dev
+      <br />• <span class="pill amber">STAGING</span> = staging
+      <br />• no ribbon = production
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section id="install">
+    <h2><span class="num">3</span>How to install</h2>
+    <p class="sub">Pick the platform that matches your device. Web works everywhere.</p>
+
+    <h3>📱 iPhone (iOS)</h3>
+    <div class="step">
+      <div class="num">1</div>
+      <div class="body">
+        <h4>Check your email</h4>
+        <p>You'll receive an invite from <strong>Firebase App Distribution</strong>
+        titled "You've been invited to test PagentZ Staging".</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">2</div>
+      <div class="body">
+        <h4>Install Firebase App Tester</h4>
+        <p>Tap the invite link on your iPhone. If prompted, install the free
+        <strong>Firebase App Tester</strong> app from the App Store first.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">3</div>
+      <div class="body">
+        <h4>Install PagentZ Staging</h4>
+        <p>Open Firebase App Tester → find PagentZ Staging → tap Install.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">4</div>
+      <div class="body">
+        <h4>Enable Developer Mode (first time only)</h4>
+        <p>If iOS says "Developer Mode Required", go to <strong>Settings →
+        Privacy &amp; Security → Developer Mode</strong> and toggle it on. Your
+        iPhone will restart. This is a one-time step per device.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">5</div>
+      <div class="body">
+        <h4>Open PagentZ Staging</h4>
+        <p>You'll see an orange STAGING ribbon in the top-left. That's how you know you're in the right build.</p>
+      </div>
+    </div>
+
+    <h3>🤖 Android</h3>
+    <div class="step">
+      <div class="num">1</div>
+      <div class="body">
+        <h4>Same App Distribution email</h4>
+        <p>You'll receive the same invite email. Open it on your Android phone.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">2</div>
+      <div class="body">
+        <h4>Install Firebase App Tester</h4>
+        <p>Install the Firebase App Tester app from Google Play (first time).</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">3</div>
+      <div class="body">
+        <h4>Install PagentZ Staging</h4>
+        <p>Inside App Tester, tap PagentZ Staging → Install. You may need to
+        allow "install from unknown sources" the first time — Android will
+        walk you through it.</p>
+      </div>
+    </div>
+
+    <h3>💻 Web (any browser)</h3>
+    <p>Just open <a href="https://pagentz-staging.web.app"><code>pagentz-staging.web.app</code></a> — no install needed. Chrome and Safari work best.</p>
+  </section>
+
+  <!-- 4 -->
+  <section id="signin">
+    <h2><span class="num">4</span>Sign in &amp; first-time setup</h2>
+    <p class="sub">Two paths: create a brand-new account, or accept an invite to an existing organization.</p>
+
+    <h3>Option A — sign up fresh</h3>
+    <ol>
+      <li>Tap <strong>Sign Up</strong>.</li>
+      <li>Enter email + password (or use Google / Apple sign-in on iOS).</li>
+      <li>Verify email (check inbox, click the confirmation link).</li>
+      <li>Fill in your name and phone → <strong>Continue</strong>.</li>
+      <li>Choose <strong>Create Organization</strong> to become an org Owner, or wait for an invite.</li>
+    </ol>
+
+    <h3>Option B — accept an invite</h3>
+    <ol>
+      <li>You'll receive an email: "You've been invited to join &lt;Org Name&gt; on PagentZ".</li>
+      <li>Tap the link → it opens PagentZ.</li>
+      <li>Sign in (or sign up if new).</li>
+      <li>You're automatically joined to the org with the role your Owner assigned (Engineer / Support / Read-only).</li>
+    </ol>
+
+    <div class="callout tip">
+      <strong>You can be in multiple orgs.</strong> Once you've joined more than
+      one, use the org-picker in the top-left of the dashboard to switch. All
+      data in the app is scoped to the currently active org.
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section id="modules">
+    <h2><span class="num">5</span>Core modules — overview</h2>
+    <p class="sub">Six main areas. Each is its own screen you get to from the org dashboard or the drawer menu.</p>
+
+    <div class="module-grid">
+      <div class="module">
+        <div class="icon">📦</div>
+        <h4>Assets</h4>
+        <p>Inventory of laptops, servers, printers, licenses. Track owner, cost, warranty, depreciation.</p>
+      </div>
+      <div class="module">
+        <div class="icon">🌐</div>
+        <h4>IPAM</h4>
+        <p>IP address management — sites, VLANs, prefixes, subnets, devices, circuits, racks.</p>
+      </div>
+      <div class="module">
+        <div class="icon">🚨</div>
+        <h4>Pagers / Alerts</h4>
+        <p>Incidents from emails or webhooks, severity triage, escalation policies.</p>
+      </div>
+      <div class="module">
+        <div class="icon">🛒</div>
+        <h4>Procurement</h4>
+        <p>Vendors, purchase orders, contracts. Lifecycle from PO to receipt to contract renewal.</p>
+      </div>
+      <div class="module">
+        <div class="icon">⏰</div>
+        <h4>On-Call</h4>
+        <p>Rotation schedules, hand-offs, who's on-call right now.</p>
+      </div>
+      <div class="module">
+        <div class="icon">🤖</div>
+        <h4>Ask PagentZ (AI)</h4>
+        <p>Type a question in English. AI answers using your org's data.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section id="assets">
+    <h2><span class="num">6</span>Assets module</h2>
+    <p class="sub">Full IT inventory with lifecycle tracking.</p>
+
+    <h3>What you can do</h3>
+    <ul>
+      <li><strong>Add an asset</strong> — laptops, phones, servers, printers, licenses, etc.</li>
+      <li>Assign it to a person, a department, a site.</li>
+      <li>Record cost, purchase date, warranty expiry, expected end-of-life.</li>
+      <li>Set depreciation method and rate.</li>
+      <li>Attach documents (invoice, warranty PDF).</li>
+      <li>Auto-generate a QR code for physical labeling.</li>
+      <li><strong>Import CSV</strong> — bulk import from Excel.</li>
+      <li><strong>Export CSV</strong> — for audits or migrations.</li>
+    </ul>
+
+    <h3>Categories &amp; types</h3>
+    <p>We ship 14 categories with 120 asset types. Owner can enable/disable which show up in this org's picker via <strong>Settings → Asset Settings</strong>.</p>
+
+    <h4>Things to test in Assets</h4>
+    <ul class="tests">
+      <li>Click <strong>Add Asset</strong>. Try leaving the required fields blank — you should get a clear error message ("Please fill in: Site, Status").</li>
+      <li>Fill all required fields and save. New asset should appear at the top of the list within 2 seconds.</li>
+      <li>Edit an existing asset. Change status from Active → Maintenance. Save. Refresh page — change should persist.</li>
+      <li>Click a category tile in the header (Total / Active / Maintenance / Retired / Available). List should filter.</li>
+      <li>Try the search bar — search by asset ID (e.g. <code>PA-</code>), name, or serial number.</li>
+      <li>Try Import CSV with 5-10 rows. Confirm rows land and match expected columns.</li>
+      <li>Delete an asset. It should disappear from the list.</li>
+    </ul>
+  </section>
+
+  <!-- 7 -->
+  <section id="ipam">
+    <h2><span class="num">7</span>IPAM module (IP Address Management)</h2>
+    <p class="sub">Where your network lives.</p>
+
+    <h3>Structure</h3>
+    <table>
+      <thead><tr><th>Entity</th><th>What it means</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Region</strong></td><td>Geographic grouping. e.g. "US-West".</td></tr>
+        <tr><td><strong>Site</strong></td><td>A physical location within a region. e.g. "SF Office 3rd Floor".</td></tr>
+        <tr><td><strong>Location</strong></td><td>A sub-area within a site. e.g. "Server Rack C-12".</td></tr>
+        <tr><td><strong>Rack</strong></td><td>A physical equipment rack. e.g. "Rack 42U-Blue".</td></tr>
+        <tr><td><strong>Device</strong></td><td>Router, switch, server. Optional to rack &amp; location.</td></tr>
+        <tr><td><strong>Interface</strong></td><td>A network port on a device.</td></tr>
+        <tr><td><strong>Platform</strong></td><td>The device software (e.g. Cisco IOS, Junos).</td></tr>
+        <tr><td><strong>Manufacturer</strong></td><td>Cisco, Juniper, Arista, etc.</td></tr>
+        <tr><td><strong>VLAN</strong></td><td>Virtual LAN with an ID and name.</td></tr>
+        <tr><td><strong>VRF</strong></td><td>Virtual routing/forwarding table (isolates route tables).</td></tr>
+        <tr><td><strong>Prefix</strong></td><td>An IP subnet (e.g. <code>10.0.1.0/24</code>).</td></tr>
+        <tr><td><strong>IP Address</strong></td><td>Individual assigned IPs within a prefix.</td></tr>
+        <tr><td><strong>Circuit</strong></td><td>A telco/carrier link (e.g. MPLS between two sites).</td></tr>
+        <tr><td><strong>Provider</strong></td><td>Circuit provider — Verizon, AT&amp;T, etc.</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Things to test in IPAM</h4>
+    <ul class="tests">
+      <li>Create a Site — should appear in the sites list immediately.</li>
+      <li>Create a Prefix like <code>10.10.10.0/24</code>. Then create a Subnet inside it (<code>10.10.10.0/28</code>).</li>
+      <li>Create a Device. Assign it to a rack, then to a site.</li>
+      <li>Create a VLAN with ID 100, name "Guest WiFi". Save. Search — should find it.</li>
+      <li>Try to create a duplicate prefix — should get a clear error.</li>
+      <li>Click the CSV export on one of the sub-tabs. Open in Excel — data should match what's on-screen.</li>
+    </ul>
+  </section>
+
+  <!-- 8 -->
+  <section id="pagers">
+    <h2><span class="num">8</span>Pagers / Alerts (Incident management)</h2>
+    <p class="sub">Turn emails and webhooks into tracked incidents.</p>
+
+    <h3>How incidents get created</h3>
+    <ol>
+      <li><strong>Email</strong> — send email to your team's inbox (e.g. <code>svc-devops@alert.pagentz.com</code>). PagentZ turns it into an incident.</li>
+      <li><strong>Webhook</strong> — POST an alert from Datadog, Prometheus, Splunk, etc. It becomes an incident.</li>
+      <li><strong>Manual</strong> — create one directly from the Pagers screen.</li>
+    </ol>
+
+    <h3>Incident fields</h3>
+    <ul>
+      <li>Severity: Critical / High / Medium / Low</li>
+      <li>Status: Open / Acknowledged / In-Progress / Resolved / Closed</li>
+      <li>Assigned team + on-call member</li>
+      <li>Timeline: creation, ack, resolve, close</li>
+      <li>Notes / comments</li>
+    </ul>
+
+    <h4>Things to test in Pagers</h4>
+    <ul class="tests">
+      <li>Go to Pagers dashboard — look at the "Open Pagers" and severity counts.</li>
+      <li>Send a test email to your team's alert inbox. Wait ~10 seconds — new incident should appear.</li>
+      <li>Click into the incident. Acknowledge it. Status changes to "Acknowledged". Note the timestamp.</li>
+      <li>Add a note ("Investigating…"). Save. Should show under the timeline.</li>
+      <li>Resolve the incident. Status changes to Resolved.</li>
+      <li>Look at severity distribution — Critical/High/Medium/Low counts should match what's in the list.</li>
+    </ul>
+  </section>
+
+  <!-- 9 -->
+  <section id="procurement">
+    <h2><span class="num">9</span>Procurement (Vendors / POs / Contracts)</h2>
+    <p class="sub">Full purchase lifecycle from vendor onboarding to contract renewal.</p>
+
+    <h3>The three sub-modules</h3>
+    <table>
+      <thead><tr><th>Sub-module</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Vendors</strong></td><td>Companies you buy from — Dell, Microsoft, AT&amp;T, etc.</td></tr>
+        <tr><td><strong>Purchase Orders</strong></td><td>Line-items you're ordering — hardware, licenses, services.</td></tr>
+        <tr><td><strong>Contracts</strong></td><td>Long-running agreements — SLA, MSP, license renewals.</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Things to test in Procurement</h4>
+    <ul class="tests">
+      <li>Create a Vendor. Fill in name, category (Hardware / Software / Cloud / etc.), primary contact, email. Save.</li>
+      <li>Try to save without an Internal Owner — should get "Please fill in: Internal Owner".</li>
+      <li>Create a Purchase Order tied to that vendor. Add 2-3 line items.</li>
+      <li>Change PO status: Draft → Approved → Received.</li>
+      <li>Create a Contract with the same vendor. Set start + end dates. Set an alert 30 days before expiry.</li>
+      <li>Filter PO list by status — "Approved" should show only approved POs.</li>
+    </ul>
+  </section>
+
+  <!-- 10 -->
+  <section id="oncall">
+    <h2><span class="num">10</span>On-Call &amp; Escalation</h2>
+    <p class="sub">Who to page, when, and how the chain escalates.</p>
+
+    <h3>Concepts</h3>
+    <ul>
+      <li><strong>Team</strong> — a group of members (e.g. "SRE", "Frontend").</li>
+      <li><strong>Schedule</strong> — a weekly / bi-weekly rotation. Person X is on-call Mon-Wed, person Y Thu-Sun, etc.</li>
+      <li><strong>Escalation policy</strong> — if the primary on-call doesn't acknowledge within N minutes, page the next person in the chain.</li>
+    </ul>
+
+    <h4>Things to test in On-Call</h4>
+    <ul class="tests">
+      <li>Look at "On-call Now" on the dashboard. Should show at least one person if a schedule is set up.</li>
+      <li>Create a new team. Add 3 members.</li>
+      <li>Create a schedule — assign each member to a day.</li>
+      <li>Set up an escalation policy: primary → wait 15 min → secondary.</li>
+      <li>Simulate an incident that isn't acknowledged. After the wait time, secondary should be paged (you'd see a notification).</li>
+    </ul>
+  </section>
+
+  <!-- 11 -->
+  <section id="ai">
+    <h2><span class="num">11</span>Ask PagentZ (AI)</h2>
+    <p class="sub">A natural-language layer over the whole product. Type a question, get an answer.</p>
+
+    <h3>How to use it</h3>
+    <ol>
+      <li>Tap the floating chat button (bottom right of any screen).</li>
+      <li>Pick a scope (Global / Alerts / IPAM / Assets / On-call). Scoping keeps the AI focused.</li>
+      <li>Type your question in plain English.</li>
+    </ol>
+
+    <h3>Example questions</h3>
+    <ul>
+      <li>"How many open critical incidents?"</li>
+      <li>"Which assets are out of warranty this quarter?"</li>
+      <li>"Show me all VLANs in the SF site."</li>
+      <li>"Who's on-call for SRE this weekend?"</li>
+      <li>"What's the depreciation on asset PA-bWWf-517226?"</li>
+    </ul>
+
+    <h4>Things to test with Ask PagentZ</h4>
+    <ul class="tests">
+      <li>Ask a factual question ("how many assets in total") — response should match the number shown on the Assets page.</li>
+      <li>Try switching scopes. Same question but scope changed should focus on that domain.</li>
+      <li>Ask something absurd ("what's the meaning of life") — it should politely refuse or clarify.</li>
+      <li>Test on iOS + Android + web. Same question should give a comparable answer.</li>
+    </ul>
+  </section>
+
+  <!-- 12 -->
+  <section id="settings">
+    <h2><span class="num">12</span>Settings &amp; user management</h2>
+    <p class="sub">Only Owner and Admin roles can access most of this. Read-only members see nothing here.</p>
+
+    <h3>What's configurable</h3>
+    <ul>
+      <li><strong>Org profile</strong> — name, website, address, logo.</li>
+      <li><strong>Users</strong> — invite new members, change roles, disable.</li>
+      <li><strong>Asset Settings</strong> — which categories/types are enabled in this org, ID prefix ("AST-"), depreciation defaults.</li>
+      <li><strong>IPAM Settings</strong> — default DNS, tags, prefix sizing rules.</li>
+      <li><strong>Pager Settings</strong> — default severity, auto-assign rules.</li>
+      <li><strong>Subscription &amp; billing</strong> — plan (Free / Plus / Premium / Enterprise), payment method, usage.</li>
+      <li><strong>Integrations</strong> — Slack, ConnectWise, Postmark, custom webhooks.</li>
+      <li><strong>Activity logs</strong> — audit trail of who changed what.</li>
+    </ul>
+
+    <h4>Things to test in Settings</h4>
+    <ul class="tests">
+      <li>Invite a new user via email. Confirm the email arrives + the invite link works.</li>
+      <li>Change a user's role from Engineer → Read-only. Log in as them — they shouldn't see edit buttons anymore.</li>
+      <li>Enable/disable a category in Asset Settings. Refresh — the Add Asset dropdown should reflect the change.</li>
+      <li>Try to change subscription plan (in staging, this stays on test mode — no real charges).</li>
+      <li>Look at Activity Logs — recent changes you made should show up with your name + timestamp.</li>
+    </ul>
+  </section>
+
+  <!-- 13 -->
+  <section id="atlas">
+    <h2><span class="num">13</span>Atlas — the staff console</h2>
+    <p class="sub">A separate app for the PagentZ support team. Regular users don't see this.</p>
+
+    <p>
+      Atlas is where our internal support team can search across every customer
+      org, see health metrics, and (with proper permissions) safely impersonate
+      a user to reproduce a bug — always read-only, always audit-logged.
+    </p>
+
+    <p>If you're a support tester, your Atlas URLs are:</p>
+    <div class="env-grid">
+      <div class="env">
+        <div class="name">Atlas Staging</div>
+        <a href="https://pagentz-atlas-staging.web.app">pagentz-atlas-staging.web.app</a>
+      </div>
+      <div class="env">
+        <div class="name">Atlas Production</div>
+        <a href="https://pagentz-atlas-prod.web.app">pagentz-atlas-prod.web.app</a>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      Regular product testers can ignore Atlas. It's for the support ops team.
+    </div>
+  </section>
+
+  <!-- 14 -->
+  <section id="priority">
+    <h2><span class="num">14</span>What to test first (priority)</h2>
+    <p class="sub">If you only have 30 minutes, do these seven things in order.</p>
+
+    <ol>
+      <li><strong>Sign in.</strong> On web, iOS, and Android. Same account should work everywhere. Sign-in should take &lt; 10 seconds.</li>
+      <li><strong>Create an asset.</strong> Fill all required fields, save, confirm it lands in the list.</li>
+      <li><strong>Try to save with a missing field.</strong> Should get a clear, human-readable error (not "Error 500").</li>
+      <li><strong>Search &amp; filter.</strong> Type in the Assets search box. Try the status pills.</li>
+      <li><strong>Send a test email to a team inbox.</strong> Watch for the incident to appear in Pagers within 15 seconds.</li>
+      <li><strong>Add a vendor.</strong> Then create a PO tied to it. Approve it.</li>
+      <li><strong>Ask PagentZ AI</strong> a simple factual question. Compare the answer to what's on-screen.</li>
+    </ol>
+
+    <div class="callout ok">
+      <strong>Green flags:</strong> pages load in &lt; 3 seconds. Forms save
+      without a spinner-forever moment. Error messages tell you what field is
+      wrong. Data you save on one platform appears on another after refresh.
+    </div>
+    <div class="callout warn">
+      <strong>Red flags:</strong> "Internal server error" with no other info.
+      Loading spinner that never resolves. Fields that clearly should be
+      required but let you save anyway. Different behavior on iOS vs web for
+      the same action.
+    </div>
+  </section>
+
+  <!-- 15 -->
+  <section id="report">
+    <h2><span class="num">15</span>How to report a bug</h2>
+    <p class="sub">Please use this exact format. It helps us reproduce and fix fast.</p>
+
+    <div class="bug-form">
+<strong>Env:</strong>            Staging (web / iOS / Android — pick one)<br />
+<strong>Version:</strong>        (shown in Settings → About, or the App Distribution email)<br />
+<strong>Device:</strong>         (iPhone 15 / Chrome 132 on Mac / Samsung S24)<br />
+<strong>What I did:</strong>     Step 1: …<br />
+                Step 2: …<br />
+                Step 3: …<br /><br />
+<strong>What I expected:</strong> …<br />
+<strong>What happened:</strong>   …<br /><br />
+<strong>Screenshot / video:</strong> (attach)<br />
+<strong>Time / date:</strong>     2026-06-27, 3:42 PM UTC-4<br />
+    </div>
+
+    <h3>What makes a good report vs a bad report</h3>
+    <table>
+      <thead><tr><th>Bad</th><th>Good</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>"Assets doesn't work."</td>
+          <td>"On iOS staging, tapping the Assets module from the drawer crashes the app. Reproduced twice. Video attached. Version 1.0.1 (28)."</td>
+        </tr>
+        <tr>
+          <td>"Slow."</td>
+          <td>"Login on web took 42 seconds. Chrome on Mac. Network idle at that time. Repro'd from cold browser start."</td>
+        </tr>
+        <tr>
+          <td>"Missing data."</td>
+          <td>"IPAM Sites list shows 0 rows for me, but I created 3 sites yesterday. Refreshing doesn't help. Screenshot of Network tab attached."</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout tip">
+      <strong>Send bug reports to:</strong> <code>hemaliv@pagentz.com</code>
+      (Hemali) or drop them in the tester Slack / WhatsApp group.
+      Include the exact time you hit the issue — logs are timestamped.
+    </div>
+
+    <h3>What we already know</h3>
+    <ul>
+      <li>On iOS you'll be asked to enable Developer Mode the first time — one-time toggle in Settings.</li>
+      <li>Cold-start on Azure backends can take 20-30 seconds if the container has been idle. Second load is instant.</li>
+      <li>The staging environment is periodically wiped or reset — if data disappears overnight, that's the reset, not a bug.</li>
+    </ul>
+  </section>
+
+  <footer>
+    PagentZ tester guide · maintained by Hemali &amp; Rama · last updated
+    <script>document.write(new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" }))</script>
+  </footer>
+
+</div>
+</body>
+</html>
